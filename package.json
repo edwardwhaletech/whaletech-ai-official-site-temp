@@ -1,0 +1,14 @@
+{
+  "name": "whaletech-ai-official-site",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Whaletech AI official landing page deployed to Cloudflare Workers via GitHub Actions.",
+  "scripts": {
+    "check": "node ./scripts/check-site.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "4.84.1"
+  }
+}

@@ -1,0 +1,2088 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whaletech AI - 打造快、便宜、好用的人工智能</title>
+  <meta name="description" content="Whaletech AI 致力于扩散语言模型 (dLLM) 的前沿研究，让 AI 推理更快、更便宜、更强大。" />
+  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+  <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;700;800&family=Noto+Sans+SC:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Space Grotesk', 'Noto Sans SC', system-ui, sans-serif;
+      color: #1d1d1f;
+      background: #faf8f5;
+      line-height: 1.7;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+
+    /* ===== Nav ===== */
+    nav { position: fixed; top: 0; left: 0; right: 0; z-index: 1000; padding: 1rem 0; transition: 0.3s; }
+    nav.scrolled { padding: 0.65rem 0; }
+    nav .container { display: flex; align-items: center; justify-content: space-between; }
+    .nav-logo img { height: 72px; width: auto; }
+    .nav-links { display: flex; align-items: center; gap: 2.2rem; }
+    .nav-item { position: relative; }
+    .nav-link {
+      position: relative;
+      display: inline-flex; align-items: center; gap: 0.55rem;
+      padding: 0.4rem 0.15rem;
+    }
+    .nav-link-cn {
+      font-size: 0.88rem; font-weight: 600; letter-spacing: 0.06em;
+      color: rgba(226, 232, 240, 0.82);
+      transition: color 0.28s ease, text-shadow 0.28s ease;
+    }
+    .nav-link-en {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem; font-weight: 700; letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(148, 163, 184, 0.7);
+      transition: color 0.28s ease, text-shadow 0.28s ease;
+    }
+    .nav-caret {
+      width: 10px; height: 10px; flex-shrink: 0;
+      color: rgba(148, 163, 184, 0.55);
+      transition: transform 0.35s cubic-bezier(0.16,1,0.3,1), color 0.28s, filter 0.28s;
+    }
+    .nav-link::after {
+      content: ''; position: absolute;
+      left: 50%; bottom: -2px;
+      width: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, #38bdf8, #a855f7, transparent);
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+      transform: translateX(-50%);
+      transition: width 0.4s cubic-bezier(0.16,1,0.3,1);
+    }
+    .nav-link:hover::after,
+    .has-dropdown:hover .nav-link::after,
+    .has-dropdown:focus-within .nav-link::after { width: 100%; }
+
+    .nav-link:hover .nav-link-cn,
+    .has-dropdown:hover .nav-link-cn,
+    .has-dropdown:focus-within .nav-link-cn {
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(147, 197, 253, 0.55);
+    }
+    .nav-link:hover .nav-link-en,
+    .has-dropdown:hover .nav-link-en,
+    .has-dropdown:focus-within .nav-link-en {
+      color: #7dd3fc;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.65), 0 0 28px rgba(56, 189, 248, 0.3);
+    }
+    .has-dropdown:hover .nav-caret,
+    .has-dropdown:focus-within .nav-caret {
+      transform: rotate(180deg);
+      color: #38bdf8;
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+    }
+
+    .nav-dropdown {
+      position: absolute; top: 100%; left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      margin-top: 0.55rem;
+      min-width: 210px; padding: 0.5rem;
+      background: rgba(10, 22, 40, 0.96); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 10px;
+      box-shadow: 0 18px 46px rgba(0,0,0,0.55);
+      opacity: 0; visibility: hidden; pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.28s cubic-bezier(0.16,1,0.3,1), visibility 0.22s;
+    }
+    .nav-dropdown::before { content: ''; position: absolute; top: -0.7rem; left: 0; right: 0; height: 0.7rem; }
+    .has-dropdown:hover .nav-dropdown,
+    .has-dropdown:focus-within .nav-dropdown {
+      opacity: 1; visibility: visible; pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+    .nav-dropdown a {
+      display: block; padding: 0.52rem 0.9rem;
+      font-size: 0.82rem; font-weight: 500; color: rgba(226, 232, 240, 0.72); white-space: nowrap;
+      border-radius: 6px; transition: background 0.18s, color 0.18s;
+    }
+    .nav-dropdown a:hover { background: rgba(56, 189, 248, 0.14); color: #fff; }
+    .nav-toggle { display: none; background: none; border: none; cursor: pointer; padding: 0.5rem; }
+    .nav-toggle span { display: block; width: 20px; height: 1.5px; background: #fff; margin: 5px 0; }
+
+    /* ===== Hero ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 6rem 2rem;
+      background: #020617;
+      position: relative;
+      overflow: hidden;
+      color: #f8fafc;
+    }
+    /* Dynamic Cosmic Background */
+    .hero::before, .hero::after {
+      content: ''; position: absolute; border-radius: 50%; filter: blur(120px); z-index: 0;
+      animation: floatOrb 12s cubic-bezier(0.4,0,0.2,1) infinite alternate;
+    }
+    .hero::before { width: 45vw; height: 45vw; background: rgba(56, 189, 248, 0.15); top: -20%; left: -10%; }
+    .hero::after { width: 40vw; height: 40vw; background: rgba(139, 92, 246, 0.15); bottom: -20%; right: -10%; animation-delay: -6s; }
+    
+    .hero-grid-bg { 
+      position: absolute; inset: 0; z-index: 0; 
+      background-image: 
+        linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+      background-size: 40px 40px;
+      perspective: 1000px;
+      transform: rotateX(60deg) scale(2);
+      transform-origin: bottom center;
+      opacity: 0.8;
+      animation: gridMove 20s linear infinite;
+    }
+    @keyframes gridMove { from { transform: rotateX(60deg) scale(2) translateY(0); } to { transform: rotateX(60deg) scale(2) translateY(40px); } }
+    @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(60px, 60px) scale(1.15); } }
+
+    .hero-stage { position: relative; width: 100%; max-width: 960px; height: 540px; display: flex; align-items: center; justify-content: center; z-index: 10; perspective: 1000px; }
+
+    .hero-scroll {
+      position: absolute; bottom: 2.2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.4rem;
+      color: rgba(148,163,184,0.55); z-index: 50; padding: 0.5rem 0.8rem;
+      text-decoration: none; transition: color 0.3s, opacity 0.4s;
+    }
+    .hero-scroll:hover { color: rgba(147,197,253,0.95); }
+    .hero-scroll.hidden { opacity: 0; pointer-events: none; }
+    .hero-scroll-arrow { display: flex; animation: scroll-bob 2.2s ease-in-out infinite; }
+    @keyframes scroll-bob {
+      0%, 100% { transform: translateY(0); opacity: 0.45; }
+      50%      { transform: translateY(7px); opacity: 0.9; }
+    }
+    
+    .stage {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1s cubic-bezier(0.16, 1, 0.3, 1), transform 1s cubic-bezier(0.16, 1, 0.3, 1);
+      width: 100%; height: 100%;
+    }
+    .stage.hide { opacity: 0; transform: scale(1.05) translateY(-20px); pointer-events: none; filter: blur(10px); }
+    .stage.show { opacity: 1; transform: scale(1) translateY(0); pointer-events: auto; filter: blur(0px); }
+    
+    .stage-title { font-size: clamp(2rem, 4vw, 3.2rem); font-weight: 800; color: #fff; letter-spacing: -0.02em; margin-bottom: 0.5rem; text-shadow: 0 4px 20px rgba(56,189,248,0.2); }
+
+    /* Hero diffusion scramble */
+    .diffusion-text { font-size: clamp(2.2rem, 5.5vw, 4.2rem); font-weight: 900; color: #fff; letter-spacing: 0.02em; line-height: 1.25; max-width: 900px; text-align: center; text-shadow: 0 0 40px rgba(56,189,248,0.3); }
+    .diffusion-text .dchar { display: inline-block; transition: color 0.3s, text-shadow 0.3s, transform 0.3s; transform: scale(1); }
+    .diffusion-text .dchar.noise {
+      color: #38bdf8; opacity: 0.8;
+      text-shadow: 0 0 25px #38bdf8, 0 0 50px #38bdf8;
+      transform: scale(1.05) translateY(-2px);
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .diffusion-text .dchar.em {
+      color: #f0abfc;
+      text-shadow: 0 0 35px rgba(240,171,252,0.85), 0 0 70px rgba(192,132,252,0.5);
+      transform: scale(1.1);
+    }
+    .diffusion-text .dchar.em.noise {
+      color: #f0abfc;
+      text-shadow: 0 0 30px #f0abfc, 0 0 60px #c084fc;
+    }
+    .stage0-active .diffusion-text .dchar.em.settled { animation: em-throb 2.4s ease-in-out 0.3s infinite; }
+    @keyframes em-throb {
+      0%, 100% { transform: scale(1.1); text-shadow: 0 0 30px rgba(240,171,252,0.75), 0 0 60px rgba(192,132,252,0.4); }
+      50%      { transform: scale(1.18); text-shadow: 0 0 45px rgba(240,171,252,1), 0 0 90px rgba(192,132,252,0.7); }
+    }
+    .diffusion-text-en { font-size: clamp(0.95rem, 1.7vw, 1.2rem); color: #94a3b8; font-weight: 500; letter-spacing: 0.08em; margin-top: 1.8rem; text-align: center; max-width: 860px; opacity: 0; transform: translateY(6px); transition: opacity 0.9s cubic-bezier(0.16,1,0.3,1), transform 0.9s cubic-bezier(0.16,1,0.3,1); }
+    .stage0-active .diffusion-text-en { opacity: 1; transform: translateY(0); transition-delay: 1.1s; }
+    .diffusion-text-en .em { color: #f0abfc; font-weight: 700; text-shadow: 0 0 20px rgba(240,171,252,0.65); }
+
+    /* Pixel-morph canvas for stage 0 → stage 1 transition */
+    .scatter-canvas { position: absolute; inset: 0; pointer-events: none; z-index: 15; opacity: 0; transition: opacity 0.35s ease; }
+    .scatter-canvas.active { opacity: 1; }
+    .stage.dissolving { opacity: 0; transition: opacity 0.25s ease; }
+
+    .stage1-active .final-brand,
+    .stage1-active .final-tagline,
+    .stage1-active .final-sub-en,
+    .stage1-active .hero-actions {
+      opacity: 0; animation: stage1-fade-in 0.5s ease forwards;
+    }
+    .stage1-active .final-brand   { animation-delay: 0.05s; }
+    .stage1-active .final-tagline { animation-delay: 0.1s; }
+    .stage1-active .final-sub-en  { animation-delay: 0.15s; }
+    .stage1-active .hero-actions  { animation-delay: 0.22s; }
+    @keyframes stage1-fade-in { to { opacity: 1; } }
+
+    .glitch-char {
+      display: inline-block;
+      transform: translate(var(--gx, 0), var(--gy, 0)) rotate(var(--gr, 0)) skewX(var(--gs, 0));
+      transition: transform 22ms linear;
+    }
+    .glitch-char.glitching {
+      -webkit-text-fill-color: #67e8f9 !important;
+      color: #67e8f9;
+      text-shadow:
+        -4px 0 0 rgba(255, 0, 110, 0.95),
+        4px 0 0 rgba(0, 229, 255, 0.95),
+        0 -2px 0 rgba(127, 255, 160, 0.45),
+        0 2px 0 rgba(255, 200, 127, 0.32),
+        0 0 18px rgba(103, 232, 249, 0.85),
+        0 0 38px rgba(103, 232, 249, 0.5),
+        0 0 68px rgba(0, 229, 255, 0.32);
+    }
+    .glitch-char.glitch-flash {
+      -webkit-text-fill-color: #ffffff !important;
+      color: #ffffff;
+      text-shadow:
+        -6px 0 0 rgba(255, 0, 128, 1),
+        6px 0 0 rgba(0, 255, 255, 1),
+        0 -3px 0 rgba(255, 255, 0, 0.7),
+        0 3px 0 rgba(255, 0, 255, 0.6),
+        0 0 26px #ffffff,
+        0 0 52px rgba(103, 232, 249, 0.7);
+    }
+
+    /* Element-level heavy glitch — safe elements only (solid color, no -webkit-background-clip) */
+    .final-sub-en.element-glitch { animation: sub-glitch-heavy 380ms steps(12) 1; }
+    @keyframes sub-glitch-heavy {
+      0%, 100% { transform: translate(0); filter: none; clip-path: none; }
+      8%  { transform: translate(-5px, 1px); filter: drop-shadow(4px 0 0 rgba(255,0,110,0.85)) drop-shadow(-4px 0 0 rgba(0,229,255,0.85)); clip-path: polygon(0 0, 100% 0, 100% 28%, 0 28%, 0 42%, 100% 42%, 100% 100%, 0 100%); }
+      18% { transform: translate(5px, -1px); filter: drop-shadow(-5px 0 0 rgba(255,0,110,0.9)) drop-shadow(5px 0 0 rgba(0,229,255,0.9)) brightness(1.25); clip-path: none; }
+      28% { transform: translate(-3px, 0); filter: drop-shadow(3px -1px 0 rgba(255,0,110,0.8)) drop-shadow(-3px 1px 0 rgba(0,229,255,0.8)); clip-path: polygon(0 50%, 100% 50%, 100% 65%, 0 65%, 0 78%, 100% 78%, 100% 100%, 0 100%); }
+      40% { transform: translate(3px, 1px); filter: drop-shadow(-3px 0 0 rgba(255,0,110,0.8)) drop-shadow(3px 0 0 rgba(0,229,255,0.8)); clip-path: none; }
+      52% { transform: translate(-4px, -1px); filter: drop-shadow(4px 0 0 rgba(255,0,110,0.9)) drop-shadow(-4px 0 0 rgba(0,229,255,0.9)) saturate(1.4); }
+      65% { transform: translate(2px, 0); filter: none; clip-path: polygon(0 0, 100% 0, 100% 20%, 0 20%, 0 32%, 100% 32%, 100% 100%, 0 100%); }
+      78% { transform: translate(-2px, 1px); filter: drop-shadow(2px 0 0 rgba(255,0,110,0.75)) drop-shadow(-2px 0 0 rgba(0,229,255,0.75)); clip-path: none; }
+      90% { transform: translate(1px, 0); filter: none; }
+    }
+
+
+
+    .final-brand {
+      position: relative; display: inline-block;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 700; letter-spacing: 0.42em;
+      background: linear-gradient(135deg, #ffffff 0%, #bfdbfe 40%, #60a5fa 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      filter: drop-shadow(0 0 28px rgba(96,165,250,0.55));
+      margin-bottom: 1.35rem; padding: 0.15em 1.5em;
+    }
+    .final-brand::before, .final-brand::after {
+      content: ''; position: absolute; top: 50%; width: 1.2em; height: 1.5px;
+      transform: translateY(-50%);
+    }
+    .final-brand::before { left: 0; background: linear-gradient(to right, rgba(96,165,250,0), rgba(191,219,254,0.85)); }
+    .final-brand::after  { right: 0; background: linear-gradient(to left,  rgba(96,165,250,0), rgba(191,219,254,0.85)); }
+    .final-tagline {
+      background: linear-gradient(to right, #ffffff, #60a5fa, #2563eb);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      font-size: clamp(3rem, 6vw, 4.5rem); margin-bottom: 0.5rem; filter: drop-shadow(0 10px 20px rgba(0,0,0,0.5));
+    }
+    .final-sub-en { color: #64748b; font-size: 0.85rem; font-weight: 600; letter-spacing: 0.26em; text-transform: uppercase; margin-bottom: 2.8rem; padding-left: 0.26em; }
+    
+    .hero-actions { display: flex; gap: 1.2rem; justify-content: center; flex-wrap: wrap; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.75rem; padding: 1rem 2.2rem; border-radius: 12px; font-size: 1rem; font-weight: 700; border: none; cursor: pointer; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); text-decoration: none; }
+    .hero-actions .btn { flex-direction: column; gap: 0.18rem; padding: 0.85rem 2.2rem; line-height: 1.15; }
+    .hero-actions .btn-cn { font-size: 1rem; font-weight: 700; letter-spacing: 0.02em; }
+    .hero-actions .btn-en { font-family: 'JetBrains Mono', monospace; font-size: 0.66rem; font-weight: 600; letter-spacing: 0.22em; text-transform: uppercase; opacity: 0.78; }
+    .hero-actions .btn-w { background: linear-gradient(135deg, #60a5fa 0%, #2563eb 100%); color: #ffffff; box-shadow: 0 10px 30px rgba(56,189,248,0.35), 0 0 20px rgba(56,189,248,0.2); }
+    .hero-actions .btn-w:hover { box-shadow: 0 14px 40px rgba(56,189,248,0.55), 0 0 32px rgba(56,189,248,0.4); transform: translateY(-4px) scale(1.02); }
+    .hero-actions .btn-o { background: rgba(56,189,248,0.08); color: #bfdbfe; border: 1px solid rgba(96,165,250,0.45); backdrop-filter: blur(10px); box-shadow: 0 8px 22px rgba(56,189,248,0.1); }
+    .hero-actions .btn-o:hover { background: rgba(56,189,248,0.15); color: #ffffff; border-color: rgba(96,165,250,0.75); box-shadow: 0 12px 32px rgba(56,189,248,0.28); transform: translateY(-4px) scale(1.02); }
+
+
+    nav.scrolled { background: rgba(2, 6, 23, 0.95); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); border-bottom: 1px solid rgba(255,255,255,0.05); }
+
+    /* ===== Section shared ===== */
+    .sec-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: #2e6dba; margin-bottom: 0.6rem; }
+    .sec-title { font-size: clamp(1.6rem, 3.5vw, 2.4rem); font-weight: 700; color: #1d1d1f; line-height: 1.3; margin-bottom: 1rem; letter-spacing: -0.01em; }
+    .sec-title-accent {
+      position: relative;
+      display: inline-block;
+      margin: 0 0.1em;
+      padding: 0 0.02em;
+      white-space: nowrap;
+      color: #1d4ed8;
+    }
+    .sec-title-accent .char {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 45%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 800;
+    }
+    .sec-title-accent .char.scrambling {
+      background: none;
+      -webkit-text-fill-color: currentColor;
+      filter: none;
+    }
+    .sec-title-accent::after {
+      content: '';
+      position: absolute;
+      left: 12%;
+      right: 12%;
+      bottom: -0.08em;
+      height: 1.5px;
+      border-radius: 2px;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(37,99,235,0), rgba(37,99,235,0.55) 50%, rgba(37,99,235,0));
+    }
+    .sec-title-en {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      margin-top: 0.45rem;
+      margin-bottom: 0.4rem;
+    }
+    .sec-desc { font-size: 1rem; color: #6e6e73; max-width: 560px; line-height: 1.85; }
+
+    /* ===== Models ===== */
+    .models { padding: 6rem 0; background: #faf8f5; }
+    .models-shell { max-width: 1080px; margin: 0 auto; padding: 0 2rem; }
+    .models-header { margin-bottom: 2.25rem; }
+
+    .model-spotlight {
+      position: relative;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 2.2rem 2.4rem;
+      border: 1px solid rgba(15,23,42,0.06);
+      box-shadow:
+        0 1px 2px rgba(15,23,42,0.04),
+        0 12px 32px -8px rgba(15,23,42,0.08);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 2.75rem;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      overflow: hidden;
+    }
+    .model-spotlight::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(37,99,235,0.3) 50%, transparent);
+      pointer-events: none;
+    }
+    .spotlight-main { display: grid; gap: 1.4rem; min-width: 0; }
+    .spotlight-side {
+      min-width: 240px;
+      width: min(100%, 280px);
+      padding-left: 1.4rem;
+      border-left: 1px solid rgba(15,23,42,0.08);
+    }
+    .spotlight-side-list { display: grid; gap: 0.95rem; }
+    .spotlight-side-item {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      column-gap: 0.85rem;
+      align-items: center;
+      padding: 0.1rem 0 0.95rem;
+      border-bottom: 1px solid rgba(15,23,42,0.06);
+    }
+    .spotlight-side-item:last-child { padding-bottom: 0.1rem; border-bottom: none; }
+    .spotlight-side-icon {
+      width: 36px; height: 36px; border-radius: 10px;
+      background: rgba(46,109,186,0.08);
+      display: flex; align-items: center; justify-content: center;
+      color: #2e6dba; flex-shrink: 0;
+    }
+    .spotlight-side-icon svg { width: 18px; height: 18px; }
+    .spotlight-side-text { display: grid; gap: 0.22rem; min-width: 0; }
+    .spotlight-side-zh {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #0f172a;
+      line-height: 1.3;
+      letter-spacing: -0.005em;
+    }
+    .spotlight-side-en {
+      font-size: 0.64rem;
+      color: #94a3b8;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .model-spotlight h3 {
+      font-size: clamp(2.25rem, 4.2vw, 3rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+    .model-spotlight h3 a {
+      color: inherit; text-decoration: none;
+      display: inline-block; position: relative;
+      transition: color 0.2s;
+    }
+    .model-spotlight h3 a::after {
+      content: ''; position: absolute; left: 0; right: 100%; bottom: 0.02em;
+      height: 3px; border-radius: 2px;
+      background: linear-gradient(90deg, #60a5fa, #2563eb);
+      transition: right 0.3s cubic-bezier(0.4,0,0.2,1);
+    }
+    .model-spotlight h3 a:hover { color: #1d4ed8; }
+    .model-spotlight h3 a:hover::after { right: 0; }
+    .model-buttons {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem 0.6rem;
+      align-items: center;
+    }
+    .model-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.55rem;
+      padding: 0.72rem 1.05rem;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      letter-spacing: 0.005em;
+      transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s, background 0.22s, border-color 0.22s, color 0.22s;
+      white-space: nowrap;
+    }
+    .model-cta svg { flex-shrink: 0; transition: transform 0.22s cubic-bezier(0.4,0,0.2,1); }
+
+    .model-cta-primary {
+      background: linear-gradient(135deg, #3b82f6 0%, #2563eb 50%, #1d4ed8 100%);
+      color: #ffffff;
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.22),
+        0 1px 2px rgba(29,78,216,0.2),
+        0 6px 18px rgba(29,78,216,0.28);
+    }
+    .model-cta-primary:hover {
+      background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 50%, #2563eb 100%);
+      transform: translateY(-1px);
+      box-shadow:
+        inset 0 1px 0 rgba(255,255,255,0.24),
+        0 2px 4px rgba(29,78,216,0.25),
+        0 12px 28px rgba(29,78,216,0.38);
+    }
+    .model-cta-primary:hover svg.cta-trail { transform: translateX(2px); }
+
+    .model-cta-secondary {
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) padding-box,
+        linear-gradient(135deg, #60a5fa 0%, #2563eb 50%, #1d4ed8 100%) border-box;
+      border: 1.5px solid transparent;
+      box-shadow: 0 1px 2px rgba(29,78,216,0.05), 0 3px 10px rgba(29,78,216,0.06);
+    }
+    .model-cta-secondary span {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+    .model-cta-secondary svg { stroke: #2563eb; opacity: 0.72; }
+    .model-cta-secondary:hover {
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) padding-box,
+        linear-gradient(135deg, #3b82f6 0%, #1d4ed8 50%, #1e3a8a 100%) border-box;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(29,78,216,0.1), 0 10px 22px rgba(29,78,216,0.16);
+    }
+    .model-cta-secondary:hover svg { opacity: 1; }
+
+    .model-cta-tertiary {
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) padding-box,
+        linear-gradient(135deg, rgba(96,165,250,0.45) 0%, rgba(37,99,235,0.4) 50%, rgba(29,78,216,0.4) 100%) border-box;
+      border: 1.5px solid transparent;
+      box-shadow: 0 1px 2px rgba(29,78,216,0.03);
+    }
+    .model-cta-tertiary span {
+      background: linear-gradient(135deg, #334155 0%, #1e3a8a 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 700;
+    }
+    .model-cta-tertiary svg { stroke: #475569; opacity: 0.78; }
+    .model-cta-tertiary:hover {
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) padding-box,
+        linear-gradient(135deg, rgba(96,165,250,0.8) 0%, rgba(37,99,235,0.72) 50%, rgba(29,78,216,0.68) 100%) border-box;
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(29,78,216,0.08), 0 8px 18px rgba(29,78,216,0.12);
+    }
+    .model-cta-tertiary:hover span {
+      background: linear-gradient(135deg, #1e3a8a 0%, #2563eb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .model-cta-tertiary:hover svg { stroke: #1d4ed8; opacity: 1; }
+    .model-cta-tertiary:hover svg.cta-trail { transform: translateX(3px); }
+
+    /* Hero metric */
+    .model-hero-metric {
+      position: relative; border-radius: 20px; padding: 2.2rem 2.4rem;
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #1d4ed8 100%);
+      color: #ffffff; overflow: hidden;
+      display: flex; align-items: center; justify-content: space-between; gap: 2rem; flex-wrap: wrap;
+      box-shadow: 0 18px 40px rgba(30,58,138,0.22);
+      cursor: pointer; text-decoration: none;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s;
+    }
+    .model-hero-metric:hover { transform: translateY(-2px); box-shadow: 0 26px 60px rgba(30,58,138,0.32); }
+    .model-hero-metric:hover .metric-visual { transform: scale(1.06); box-shadow: inset 0 0 0 1px rgba(147,197,253,0.6), 0 0 60px rgba(96,165,250,0.5); }
+    .metric-visual { transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s; }
+    .model-hero-metric::before {
+      content: ''; position: absolute; inset: 0;
+      background-image: linear-gradient(rgba(255,255,255,0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.05) 1px, transparent 1px);
+      background-size: 28px 28px;
+      mask-image: radial-gradient(ellipse at right, rgba(0,0,0,0.7), transparent 70%);
+      -webkit-mask-image: radial-gradient(ellipse at right, rgba(0,0,0,0.7), transparent 70%);
+      pointer-events: none;
+    }
+    .model-hero-metric::after {
+      content: ''; position: absolute; top: -45%; right: -10%; width: 460px; height: 460px;
+      background: radial-gradient(circle, rgba(96,165,250,0.28), transparent 65%);
+      pointer-events: none;
+    }
+    .metric-body { position: relative; z-index: 1; }
+    .metric-figure { display: flex; align-items: baseline; gap: 0.35rem; line-height: 1; margin-bottom: 0.65rem; }
+    .metric-number { font-size: clamp(3.2rem, 6.5vw, 4.8rem); font-weight: 900; background: linear-gradient(to right, #ffffff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: -0.04em; font-family: 'Space Grotesk', sans-serif; }
+    .metric-suffix { font-size: clamp(1.15rem, 2.2vw, 1.7rem); font-weight: 700; color: rgba(219,234,254,0.95); letter-spacing: -0.01em; }
+    .metric-detail { font-size: 0.92rem; color: rgba(219,234,254,0.72); line-height: 1.65; max-width: 520px; }
+    .metric-detail-em { color: #ffffff; font-weight: 800; background: linear-gradient(to right, #ffffff, #93c5fd); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-shadow: 0 0 18px rgba(147,197,253,0.35); padding: 0 0.1em; }
+    .metric-note { margin-top: 0.55rem; font-size: 0.76rem; color: rgba(191,219,254,0.55); letter-spacing: 0.04em; line-height: 1.5; }
+
+    .metric-visual { position: relative; z-index: 1; flex-shrink: 0; width: 96px; height: 96px; border-radius: 50%; background: linear-gradient(135deg, rgba(96,165,250,0.38), rgba(37,99,235,0.16)); display: flex; align-items: center; justify-content: center; color: #bfdbfe; box-shadow: inset 0 0 0 1px rgba(147,197,253,0.4), 0 0 40px rgba(96,165,250,0.35); }
+
+    /* ===== Products ===== */
+    .products { padding: 6rem 0; background: #f0ede8; overflow: hidden; }
+    .products-header { margin-bottom: 3rem; }
+    .products-header-text { min-width: 0; }
+
+    .carousel-viewport { position: relative; margin: 0 calc(50% - 50vw); padding: 0 max(calc(50vw - 640px), 1.5rem); overflow: visible; }
+    .carousel-overlay-btn {
+      position: absolute; top: 42%;
+      width: 60px; height: 60px; border-radius: 50%;
+      background: rgba(255,255,255,0.55);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(15,23,42,0.12);
+      box-shadow: 0 10px 30px -8px rgba(15,23,42,0.2);
+      display: flex; align-items: center; justify-content: center;
+      color: #1d1d1f; cursor: pointer; z-index: 3;
+      opacity: 0.32;
+      transition: opacity 0.3s ease, transform 0.3s ease, background 0.25s, color 0.25s, border-color 0.25s, box-shadow 0.3s;
+      transform: translateY(-50%);
+    }
+    .carousel-overlay-btn svg { width: 22px; height: 22px; stroke-width: 2.2; transition: transform 0.2s; }
+    .carousel-viewport:hover .carousel-overlay-btn { opacity: 0.7; }
+    .carousel-overlay-btn:hover { opacity: 1; background: #2e6dba; color: #fff; border-color: #2e6dba; box-shadow: 0 14px 40px -8px rgba(46,109,186,0.45); transform: translateY(-50%) scale(1.05); }
+    .carousel-overlay-btn:focus-visible { opacity: 1; outline: 2px solid #2e6dba; outline-offset: 3px; }
+    .carousel-overlay-btn.prev { left: max(1rem, calc(50vw - 480px)); }
+    .carousel-overlay-btn.next { right: max(1rem, calc(50vw - 480px)); }
+    .carousel-overlay-btn.prev:hover svg { transform: translateX(-2px); }
+    .carousel-overlay-btn.next:hover svg { transform: translateX(2px); }
+    .carousel-track {
+      display: flex; align-items: stretch; gap: 1.25rem;
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .product-slide {
+      flex: 0 0 min(880px, 70vw);
+      position: relative; border-radius: 18px; overflow: hidden;
+      background: #0f1b2d;
+      box-shadow: 0 18px 50px -20px rgba(15,23,42,0.35);
+      transition: opacity 0.7s, transform 0.7s, filter 0.7s, box-shadow 0.7s;
+      opacity: 0.35; transform: scale(0.88); filter: saturate(0.65);
+      cursor: pointer;
+    }
+    .product-slide.active { opacity: 1; transform: scale(1); filter: none; cursor: pointer; box-shadow: 0 30px 80px -25px rgba(15,23,42,0.55), 0 0 0 1px rgba(46,109,186,0.18); }
+    .slide-media {
+      position: relative; aspect-ratio: 16 / 9; width: 100%;
+      background: #0f1b2d; overflow: hidden;
+    }
+    .slide-media video, .slide-media .mockup { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .slide-media::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background: linear-gradient(to top, rgba(15,27,45,0.95), rgba(15,27,45,0.0) 40%);
+    }
+    .slide-body {
+      position: absolute; left: 0; right: 0; bottom: 0; z-index: 2;
+      padding: 1.8rem 2rem 1.9rem; color: #f5f9ff;
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 1.5rem;
+    }
+    .slide-body-main { min-width: 0; }
+    .slide-tag {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      font-size: 0.7rem; letter-spacing: 0.15em; text-transform: uppercase;
+      color: rgba(191,219,254,0.8); margin-bottom: 0.6rem; font-weight: 600;
+    }
+    .slide-tag::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #60a5fa; box-shadow: 0 0 10px rgba(96,165,250,0.8); }
+    .slide-body h3 { font-size: clamp(1.25rem, 2vw, 1.65rem); font-weight: 700; color: #fff; margin-bottom: 0.35rem; letter-spacing: -0.01em; }
+    .slide-body p { font-size: 0.92rem; color: rgba(219,234,254,0.78); line-height: 1.6; max-width: 520px; }
+    .slide-cta {
+      flex-shrink: 0; display: inline-flex; align-items: center; gap: 0.4rem;
+      padding: 0.7rem 1.1rem; border-radius: 999px;
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px);
+      color: #fff; font-size: 0.85rem; font-weight: 600;
+      border: 1px solid rgba(255,255,255,0.18);
+      transition: background 0.2s, transform 0.2s, border-color 0.2s;
+    }
+    .slide-cta:hover { background: #fff; color: #0f1b2d; border-color: #fff; transform: translateX(2px); }
+    .slide-cta svg { width: 14px; height: 14px; transition: transform 0.2s; }
+    .slide-cta:hover svg { transform: translateX(2px); }
+
+    /* Mockups for Phone / Pet (no video) */
+    .mockup-phone {
+      position: relative; background: radial-gradient(circle at 30% 20%, #1e3a5f, #0a1426 65%);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .mockup-phone-frame {
+      width: 170px; height: 320px; border-radius: 28px;
+      background: linear-gradient(180deg, #0b1628, #1a2c47);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5), inset 0 0 0 2px rgba(96,165,250,0.25);
+      position: relative; overflow: hidden; padding: 14px 10px;
+    }
+    .mockup-phone-frame::before { content: ''; position: absolute; top: 8px; left: 50%; transform: translateX(-50%); width: 52px; height: 14px; border-radius: 999px; background: #050912; z-index: 3; }
+    .mockup-bubble {
+      background: linear-gradient(135deg, rgba(96,165,250,0.9), rgba(59,130,246,0.65));
+      color: #fff; font-size: 9.5px; padding: 7px 10px; border-radius: 12px;
+      margin: 0 4px 6px 4px; opacity: 0;
+      animation: bubbleIn 5s infinite;
+    }
+    .mockup-bubble.b1 { margin-top: 34px; animation-delay: 0.2s; border-bottom-left-radius: 3px; }
+    .mockup-bubble.b2 { margin-left: auto; max-width: 75%; background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06)); color: rgba(219,234,254,0.95); animation-delay: 1.2s; border-bottom-right-radius: 3px; }
+    .mockup-bubble.b3 { animation-delay: 2.2s; border-bottom-left-radius: 3px; }
+    .mockup-bubble.b4 { margin-left: auto; max-width: 60%; background: linear-gradient(135deg, rgba(255,255,255,0.14), rgba(255,255,255,0.06)); color: rgba(219,234,254,0.95); animation-delay: 3.1s; border-bottom-right-radius: 3px; }
+    @keyframes bubbleIn {
+      0%, 8% { opacity: 0; transform: translateY(8px); }
+      15%, 88% { opacity: 1; transform: translateY(0); }
+      100% { opacity: 0; transform: translateY(-4px); }
+    }
+    .mockup-phone-glow {
+      position: absolute; width: 220px; height: 220px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(96,165,250,0.35), transparent 70%);
+      top: 50%; left: 50%; transform: translate(-50%,-50%); pointer-events: none;
+      animation: phoneGlow 4s ease-in-out infinite;
+    }
+    @keyframes phoneGlow { 0%,100% { opacity: 0.7; } 50% { opacity: 1; } }
+
+    .mockup-pet {
+      position: relative; background: #05090f;
+      display: flex; flex-direction: column; padding: 1.25rem 1.5rem 2rem;
+      font-family: 'SF Mono', Menlo, Consolas, monospace;
+    }
+    .mockup-pet-bar { display: flex; gap: 6px; margin-bottom: 1rem; }
+    .mockup-pet-bar span { width: 11px; height: 11px; border-radius: 50%; background: #2a323d; }
+    .mockup-pet-bar span:nth-child(1) { background: #ff5f56; }
+    .mockup-pet-bar span:nth-child(2) { background: #ffbd2e; }
+    .mockup-pet-bar span:nth-child(3) { background: #27c93f; }
+    .mockup-pet-lines { font-size: 12px; line-height: 1.85; color: rgba(167,243,208,0.85); white-space: pre; }
+    .mockup-pet-lines .prompt { color: #60a5fa; }
+    .mockup-pet-lines .comment { color: rgba(148,163,184,0.6); }
+    .mockup-pet-cursor { display: inline-block; width: 8px; height: 14px; background: #a7f3d0; vertical-align: -2px; margin-left: 2px; animation: cursorBlink 1s step-end infinite; }
+    @keyframes cursorBlink { 50% { opacity: 0; } }
+    .mockup-pet-whale {
+      position: absolute; right: 1.5rem; bottom: 1.5rem;
+      font-size: 54px; color: #60a5fa;
+      animation: whaleFloat 4s ease-in-out infinite;
+      filter: drop-shadow(0 0 18px rgba(96,165,250,0.6));
+    }
+    @keyframes whaleFloat { 0%,100% { transform: translateY(0) rotate(-5deg); } 50% { transform: translateY(-6px) rotate(5deg); } }
+
+    .carousel-dots { display: flex; justify-content: center; gap: 0.5rem; margin-top: 2.5rem; }
+    .carousel-dots button {
+      width: 28px; height: 4px; border-radius: 999px;
+      background: rgba(15,23,42,0.15); border: none; cursor: pointer; padding: 0;
+      transition: background 0.3s, width 0.3s;
+    }
+    .carousel-dots button.active { background: #2e6dba; width: 42px; }
+    .carousel-dots button:hover:not(.active) { background: rgba(15,23,42,0.3); }
+
+    /* ===== Team ===== */
+    .team { padding: 6rem 0; background: #f0ede8; }
+    .team-header { margin-bottom: 3rem; }
+
+    /* ===== Partnership ===== */
+    .partnership { padding: 6rem 0; background: #faf8f5; }
+    .partnership-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 2rem 2.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 2.75rem;
+    }
+    .partnership-header-text { min-width: 0; flex: 1 1 auto; }
+    .partnership-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; }
+    .partner-card {
+      position: relative;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 0;
+      border: 1px solid rgba(15,23,42,0.06);
+      box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.3s cubic-bezier(0.4,0,0.2,1), box-shadow 0.3s, border-color 0.3s;
+      overflow: hidden;
+      scroll-margin-top: 6rem;
+      text-decoration: none;
+    }
+    .partner-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 4px 10px rgba(15,23,42,0.05), 0 18px 36px -10px rgba(29,78,216,0.18);
+      border-color: rgba(29,78,216,0.22);
+    }
+    .partner-visual {
+      position: relative;
+      height: 150px;
+      background:
+        linear-gradient(180deg, rgba(96,165,250,0.12) 0%, rgba(37,99,235,0.06) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #2563eb;
+      overflow: hidden;
+      border-bottom: 1px solid rgba(29,78,216,0.08);
+    }
+    .partner-visual::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(37,99,235,0.05) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.05) 1px, transparent 1px);
+      background-size: 24px 24px;
+      mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+      -webkit-mask-image: radial-gradient(ellipse at center, black 40%, transparent 80%);
+      pointer-events: none;
+    }
+    .partner-visual svg {
+      position: relative;
+      z-index: 1;
+      transition: transform 0.35s cubic-bezier(0.4,0,0.2,1);
+    }
+    .partner-card:hover .partner-visual svg { transform: scale(1.08); }
+    .partner-body {
+      padding: 1.4rem 1.6rem 1.35rem;
+      flex: 1;
+      min-width: 0;
+    }
+    .partner-card h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: #0f172a;
+      margin-bottom: 0.25rem;
+      letter-spacing: -0.01em;
+    }
+    .partner-en {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .partner-arrow {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.85);
+      border: 1px solid rgba(15,23,42,0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #475569;
+      opacity: 0;
+      transform: translate(4px, -4px);
+      transition: opacity 0.25s, transform 0.25s, color 0.25s, background 0.25s;
+      backdrop-filter: blur(6px);
+    }
+    .partner-card:hover .partner-arrow {
+      opacity: 1;
+      transform: translate(0, 0);
+      color: #1d4ed8;
+      background: #ffffff;
+    }
+
+    .contact-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+      align-items: center;
+      max-width: 100%;
+    }
+    .contact-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1rem;
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f8fafc 100%) padding-box,
+        linear-gradient(135deg, rgba(96,165,250,0.4) 0%, rgba(37,99,235,0.32) 100%) border-box;
+      border: 1.5px solid transparent;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.4,0,0.2,1), box-shadow 0.22s;
+      text-decoration: none;
+    }
+    .contact-chip svg { color: #2563eb; flex-shrink: 0; }
+    .contact-chip:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 4px rgba(29,78,216,0.08), 0 8px 18px rgba(29,78,216,0.14);
+      background:
+        linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) padding-box,
+        linear-gradient(135deg, rgba(96,165,250,0.7) 0%, rgba(37,99,235,0.55) 100%) border-box;
+    }
+
+    .contact-chip-wechat { font-family: inherit; }
+    .wechat-popover {
+      position: absolute;
+      bottom: calc(100% + 0.6rem);
+      left: 50%;
+      transform: translateX(-50%) translateY(4px);
+      padding: 0.7rem 0.7rem 0.55rem;
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid rgba(15,23,42,0.08);
+      box-shadow: 0 10px 30px rgba(15,23,42,0.12), 0 2px 6px rgba(15,23,42,0.06);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.22s, transform 0.22s, visibility 0.22s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.45rem;
+      z-index: 50;
+    }
+    .wechat-popover-frame {
+      width: 160px;
+      height: 160px;
+      border-radius: 8px;
+      background:
+        linear-gradient(135deg, rgba(96,165,250,0.08), rgba(37,99,235,0.04)) padding-box,
+        linear-gradient(135deg, rgba(96,165,250,0.4), rgba(37,99,235,0.25)) border-box;
+      border: 1px solid transparent;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .wechat-popover-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .wechat-popover-frame img:not([src]), .wechat-popover-frame img[src=""] { display: none; }
+    .wechat-popover-text {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #64748b;
+      letter-spacing: 0.05em;
+      white-space: nowrap;
+    }
+    .wechat-popover::after {
+      content: '';
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: #ffffff;
+      filter: drop-shadow(0 1px 0 rgba(15,23,42,0.08));
+    }
+    .contact-chip-wechat:hover .wechat-popover,
+    .contact-chip-wechat:focus .wechat-popover,
+    .contact-chip-wechat:focus-within .wechat-popover {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ===== Footer ===== */
+    footer { padding: 2.5rem 0; border-top: 1px solid #e8e5e0; }
+    footer .container { display: flex; justify-content: center; align-items: center; }
+    footer span { font-size: 0.8rem; color: #86868b; }
+
+    /* ===== Diffusion Effect ===== */
+    [data-diffuse] { cursor: default; }
+    [data-diffuse] .char { display: inline-block; }
+    [data-diffuse] .char.scrambling { color: #2e6dba; opacity: 0.4; }
+
+    /* ===== Fade ===== */
+    .fade-up { opacity: 0; transform: translateY(20px); transition: opacity 0.6s, transform 0.6s; }
+    .fade-up.visible { opacity: 1; transform: translateY(0); }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 968px) {
+      .model-spotlight { grid-template-columns: 1fr; gap: 1.75rem; }
+      .spotlight-side { min-width: 0; width: 100%; padding-left: 0; padding-top: 0.2rem; border-left: none; border-top: 1px solid rgba(15,23,42,0.08); }
+      .model-cta { flex: 1 1 200px; }
+      .product-slide { flex: 0 0 min(720px, 82vw); }
+      .slide-body { padding: 1.4rem 1.5rem; flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+      .partnership-grid { grid-template-columns: 1fr; max-width: 640px; margin: 0 auto; }
+      .partnership-header { align-items: flex-start; }
+      .contact-chips { justify-content: flex-start; }
+    }
+    @media (max-width: 640px) {
+      .nav-links { display: none; }
+      .nav-toggle { display: block; }
+      .nav-links.open { display: flex; flex-direction: column; align-items: flex-start; position: absolute; top: 100%; left: 0; right: 0; background: rgba(26,47,74,0.98); backdrop-filter: blur(16px); padding: 1.5rem 2rem; gap: 0.4rem; }
+      .nav-dropdown { position: static; transform: none; opacity: 1; visibility: visible; pointer-events: auto; background: transparent; border: none; box-shadow: none; padding: 0.15rem 0 0.35rem 0.85rem; margin-top: 0; min-width: 0; }
+      .nav-dropdown::before { display: none; }
+      .nav-caret { display: none; }
+      .nav-dropdown a { padding: 0.4rem 0; font-size: 0.82rem; }
+      .model-spotlight { padding: 1.75rem 1.5rem; }
+      .model-hero-metric { padding: 1.7rem 1.4rem; flex-direction: column; align-items: flex-start; }
+      .metric-visual { width: 72px; height: 72px; }
+      .model-buttons { flex-direction: column; align-items: stretch; }
+      .model-cta { width: 100%; }
+      .product-slide { flex: 0 0 88vw; border-radius: 14px; }
+      .slide-body { padding: 1.2rem 1.25rem 1.4rem; }
+      .slide-body h3 { font-size: 1.15rem; }
+      .slide-body p { font-size: 0.82rem; }
+      .carousel-overlay-btn { width: 48px; height: 48px; }
+      .carousel-overlay-btn svg { width: 18px; height: 18px; }
+      footer .container { flex-direction: column; gap: 0.75rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Nav -->
+  <nav id="navbar">
+    <div class="container">
+      <a href="#" class="nav-logo"><img src="/whaletech-logo.png" alt="whaletech.ai" /></a>
+      <div class="nav-links" id="navLinks">
+        <div class="nav-item has-dropdown">
+          <a href="#models" class="nav-link">
+            <span class="nav-link-cn">模型</span>
+            <span class="nav-link-en">dLLM</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <div class="nav-dropdown">
+            <a href="https://vibe.whaletech.ai" target="_blank" rel="noopener">体验 W1-Instruct</a>
+            <a href="https://huggingface.co/WhaletechAI/W1-4B-dLLM-Base" target="_blank" rel="noopener">开源 W1-Base</a>
+            <a href="https://whaletech.ai/research" target="_blank" rel="noopener">研究 Research</a>
+          </div>
+        </div>
+        <div class="nav-item has-dropdown">
+          <a href="#products" class="nav-link">
+            <span class="nav-link-cn">产品</span>
+            <span class="nav-link-en">Agent</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <div class="nav-dropdown">
+            <a href="https://excel.whaletech.ai" target="_blank" rel="noopener">Whale Excel 表单</a>
+            <a href="https://latex.whaletech.ai" target="_blank" rel="noopener">Whale LaTeX 论文</a>
+            <a href="https://phone.whaletech.ai" target="_blank" rel="noopener">Whale Phone 手机</a>
+            <a href="https://pet.whaletech.ai" target="_blank" rel="noopener">Whale Pet 宠物</a>
+          </div>
+        </div>
+        <div class="nav-item">
+          <a href="#team" class="nav-link">
+            <span class="nav-link-cn">团队</span>
+            <span class="nav-link-en">Team</span>
+          </a>
+        </div>
+        <div class="nav-item has-dropdown">
+          <a href="#partnership" class="nav-link">
+            <span class="nav-link-cn">合作</span>
+            <span class="nav-link-en">Partner</span>
+            <svg class="nav-caret" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </a>
+          <div class="nav-dropdown">
+            <a href="https://whaletech.ai/career" target="_blank" rel="noopener">加入我们 Career</a>
+            <a href="https://whaletech.ai/investor" target="_blank" rel="noopener">投资者 Investor</a>
+            <a href="https://whaletech.ai/partner" target="_blank" rel="noopener">合作伙伴 Partner Companies</a>
+          </div>
+        </div>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Menu"><span></span><span></span><span></span></button>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-grid-bg"></div>
+    <canvas class="scatter-canvas" id="scatterCanvas"></canvas>
+    <div class="hero-stage" id="heroStage">
+
+      <!-- Act 1: Diffusion Scramble -->
+      <div class="stage hide" id="stage0">
+        <p class="diffusion-text" id="diffusionText">强大的语言模型不必是自回归的</p>
+        <p class="diffusion-text-en">Powerful language models <span class="em">don't have to</span> be autoregressive</p>
+      </div>
+
+      <!-- Act 2: The Reveal -->
+      <div class="stage hide" id="stage1">
+        <p class="final-brand">蓝色鲸鱼</p>
+        <h1 class="stage-title final-tagline">扩散语言大模型</h1>
+        <p class="final-sub-en">Whaletech Diffusion LLM</p>
+        <div class="hero-actions">
+          <a href="https://vibe.whaletech.ai" target="_blank" class="btn btn-w">
+            <span class="btn-cn">体验模型</span>
+            <span class="btn-en">Try Model</span>
+          </a>
+          <a href="#products" class="btn btn-o">
+            <span class="btn-cn">体验产品</span>
+            <span class="btn-en">Try Agent</span>
+          </a>
+        </div>
+      </div>
+
+    </div>
+    <a href="#models" class="hero-scroll hidden" id="heroScroll" aria-label="向下查看更多">
+      <span class="hero-scroll-arrow">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="6 9 12 15 18 9"/>
+        </svg>
+      </span>
+    </a>
+  </section>
+
+  <!-- Models -->
+  <section class="models" id="models">
+    <div class="container">
+      <div class="models-shell">
+        <div class="models-header fade-up">
+          <p class="sec-label">模型</p>
+          <h2 class="sec-title" data-diffuse data-diffuse-auto>中国<span class="sec-title-accent">第一</span> 自我<span class="sec-title-accent">修改</span> 大语言基础模型</h2>
+          <p class="sec-title-en">China's First Self-Modifying Foundation LLM</p>
+        </div>
+        <div class="model-spotlight fade-up">
+          <div class="spotlight-main">
+            <h3><a href="https://vibe.whaletech.ai" target="_blank" rel="noopener">W1-4B-dLLM</a></h3>
+            <div class="model-buttons">
+              <a href="https://vibe.whaletech.ai" target="_blank" class="model-cta model-cta-primary">
+                <svg class="cta-lead" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l1.5 5.5L19 9l-5.5 1.5L12 16l-1.5-5.5L5 9l5.5-1.5L12 2z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2z"/></svg>
+                <span>体验 W1-Instruct</span>
+                <svg class="cta-trail" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+              <a href="https://huggingface.co/WhaletechAI/W1-4B-dLLM-Base" target="_blank" class="model-cta model-cta-secondary">
+                <svg class="cta-lead" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                <span>开源 W1-Base</span>
+                <svg class="cta-trail" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+              </a>
+              <a href="https://whaletech.ai/research" target="_blank" class="model-cta model-cta-tertiary">
+                <svg class="cta-lead" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+                <span>研究 / Research</span>
+                <svg class="cta-trail" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </a>
+            </div>
+          </div>
+          <div class="spotlight-side">
+            <div class="spotlight-side-list">
+              <div class="spotlight-side-item">
+                <div class="spotlight-side-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                    <polyline points="2 17 12 22 22 17"/>
+                    <polyline points="2 12 12 17 22 12"/>
+                  </svg>
+                </div>
+                <div class="spotlight-side-text">
+                  <h4 class="spotlight-side-zh" data-diffuse data-diffuse-auto>潜空间推理</h4>
+                  <p class="spotlight-side-en">Latent Reasoning</p>
+                </div>
+              </div>
+              <div class="spotlight-side-item">
+                <div class="spotlight-side-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="8 8 4 12 8 16"/>
+                    <polyline points="16 8 20 12 16 16"/>
+                    <line x1="4" y1="12" x2="20" y2="12"/>
+                  </svg>
+                </div>
+                <div class="spotlight-side-text">
+                  <h4 class="spotlight-side-zh" data-diffuse data-diffuse-auto>灵活长度</h4>
+                  <p class="spotlight-side-en">Variable Length</p>
+                </div>
+              </div>
+              <div class="spotlight-side-item">
+                <div class="spotlight-side-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="4" y1="8" x2="17" y2="8"/>
+                    <polyline points="14 5 17 8 14 11"/>
+                    <line x1="4" y1="16" x2="17" y2="16"/>
+                    <polyline points="14 13 17 16 14 19"/>
+                  </svg>
+                </div>
+                <div class="spotlight-side-text">
+                  <h4 class="spotlight-side-zh" data-diffuse data-diffuse-auto>并行生成 · 修改</h4>
+                  <p class="spotlight-side-en">Parallel Gen · Edit</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <a href="https://vibe.whaletech.ai" target="_blank" rel="noopener" class="model-hero-metric fade-up">
+          <div class="metric-body">
+            <div class="metric-figure">
+              <span class="metric-number">500</span><span class="metric-suffix">+ 有效 TPS</span>
+            </div>
+            <p class="metric-detail">单张消费级 4090 显卡 / Single 4090 突破 <span class="metric-detail-em">500+ Effective tokens/s</span></p>
+            <p class="metric-note">有效 token 不含无意义的 EOS、padding、空格等 · Not inflated by EOS, padding or space tokens</p>
+          </div>
+          <div class="metric-visual">
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="currentColor" stroke="none">
+              <path d="M13 2 L4 14 L11 14 L10 22 L19 10 L12 10 L13 2 Z"/>
+            </svg>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- Products -->
+  <section class="products" id="products">
+    <div class="container">
+      <div class="products-header fade-up">
+        <div class="products-header-text">
+          <p class="sec-label">产品</p>
+          <h2 class="sec-title" data-diffuse>产品矩阵 <span class="sec-title-accent">多快好省</span></h2>
+          <p class="sec-title-en">Agent Matrix</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="carousel-viewport fade-up" id="prodCarousel">
+      <button type="button" id="prodPrev" class="carousel-overlay-btn prev" aria-label="上一个产品">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button type="button" id="prodNext" class="carousel-overlay-btn next" aria-label="下一个产品">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <div class="carousel-track" id="prodTrack">
+        <article class="product-slide" data-index="0">
+          <div class="slide-media">
+            <video muted loop playsinline preload="metadata" poster="">
+              <source src="/latex-demo.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="slide-body">
+            <div class="slide-body-main">
+              <div class="slide-tag">LaTeX · 论文</div>
+              <h3>Whale LaTeX 论文</h3>
+              <p>Word 一键转 LaTeX，AI 自动排版与纠错。</p>
+            </div>
+            <a href="https://latex.whaletech.ai" target="_blank" rel="noopener" class="slide-cta">
+              体验
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="product-slide active" data-index="1">
+          <div class="slide-media">
+            <video muted loop playsinline preload="metadata" poster="">
+              <source src="/excel-demo.mp4" type="video/mp4">
+            </video>
+          </div>
+          <div class="slide-body">
+            <div class="slide-body-main">
+              <div class="slide-tag">Excel · 表单</div>
+              <h3>Whale Excel 表单</h3>
+              <p>自然语言驱动数据处理与公式生成。</p>
+            </div>
+            <a href="https://excel.whaletech.ai" target="_blank" rel="noopener" class="slide-cta">
+              体验
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="product-slide" data-index="2">
+          <div class="slide-media">
+            <div class="mockup mockup-phone" aria-hidden="true">
+              <div class="mockup-phone-glow"></div>
+              <div class="mockup-phone-frame">
+                <div class="mockup-bubble b1">帮我订明早 9 点去机场的车</div>
+                <div class="mockup-bubble b2">已为你预约 · 08:15 出发</div>
+                <div class="mockup-bubble b3">顺便提醒我带护照</div>
+                <div class="mockup-bubble b4">好的 ✓</div>
+              </div>
+            </div>
+          </div>
+          <div class="slide-body">
+            <div class="slide-body-main">
+              <div class="slide-tag">Phone · OS</div>
+              <h3>Whale Phone 手机</h3>
+              <p>AI 原生的移动操作系统体验。</p>
+            </div>
+            <a href="https://phone.whaletech.ai" target="_blank" rel="noopener" class="slide-cta">
+              了解
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+
+        <article class="product-slide" data-index="3">
+          <div class="slide-media">
+            <div class="mockup mockup-pet" aria-hidden="true">
+              <div class="mockup-pet-bar"><span></span><span></span><span></span></div>
+              <div class="mockup-pet-lines"><span class="prompt">$</span> whale-pet start
+<span class="comment"># 小鲸鱼已上线，陪你写代码 🐋</span>
+<span class="prompt">pet&gt;</span> 今天状态如何？
+很好！刚学会了新的梗<span class="mockup-pet-cursor"></span></div>
+              <div class="mockup-pet-whale">🐋</div>
+            </div>
+          </div>
+          <div class="slide-body">
+            <div class="slide-body-main">
+              <div class="slide-tag">Pet · Toy</div>
+              <h3>Whale Pet 宠物</h3>
+              <p>终端里的 AI 小宠物，一个有趣的 toy project。</p>
+            </div>
+            <a href="https://pet.whaletech.ai" target="_blank" rel="noopener" class="slide-cta">
+              了解
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </a>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <div class="container">
+      <div class="carousel-dots" id="prodDots" role="tablist" aria-label="产品页指示器">
+        <button type="button" data-index="0" aria-label="第 1 个产品"></button>
+        <button type="button" class="active" data-index="1" aria-label="第 2 个产品"></button>
+        <button type="button" data-index="2" aria-label="第 3 个产品"></button>
+        <button type="button" data-index="3" aria-label="第 4 个产品"></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Team -->
+  <section class="team" id="team">
+    <div class="container">
+      <div class="team-header fade-up">
+        <p class="sec-label">团队</p>
+        <h2 class="sec-title" data-diffuse>小而精的研究团队</h2>
+        <p class="sec-desc">充沛的 GPU 资源、极快的迭代速度、对未知领域的好奇与勇气。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partnership -->
+  <section class="partnership" id="partnership">
+    <div class="container">
+      <div class="partnership-header fade-up">
+        <div class="partnership-header-text">
+          <p class="sec-label">合作</p>
+          <h2 class="sec-title" data-diffuse>仰望星空，脚踏实地</h2>
+          <p class="sec-title-en">Eyes on the Stars, Feet on the Ground</p>
+        </div>
+        <div class="contact-chips">
+        <a href="mailto:info@whaletech.ai" class="contact-chip" aria-label="Email info@whaletech.ai">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <span>info@whaletech.ai</span>
+        </a>
+        <button type="button" class="contact-chip contact-chip-wechat" aria-label="WeChat 二维码">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.85 3C4.52 3 1 5.82 1 9.29c0 1.93 1.06 3.65 2.73 4.83L3 17l2.97-1.5c.77.22 1.58.35 2.43.37-.13-.5-.2-1.02-.2-1.56 0-3.3 3.21-5.97 7.17-5.97.28 0 .56.02.84.05C15.58 5.23 12.48 3 8.85 3zM6.2 6.4c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1zm5.3 0c.55 0 1 .45 1 1s-.45 1-1 1-1-.45-1-1 .45-1 1-1z"/><path d="M23 14.36c0-2.84-2.82-5.15-6.28-5.15-3.47 0-6.28 2.31-6.28 5.15s2.81 5.14 6.28 5.14c.77 0 1.5-.11 2.19-.32L21.6 20.5l-.53-1.94c1.18-.93 1.93-2.18 1.93-4.2zm-8.3-1.11c.46 0 .84.38.84.84s-.38.84-.84.84-.84-.38-.84-.84.38-.84.84-.84zm4.03 0c.46 0 .84.38.84.84s-.38.84-.84.84-.84-.38-.84-.84.38-.84.84-.84z"/></svg>
+          <span>微信 WeChat</span>
+          <span class="wechat-popover" role="dialog" aria-label="WeChat QR code">
+            <span class="wechat-popover-frame">
+              <img src="/wechat-qr.png" alt="WeChat QR" />
+            </span>
+            <span class="wechat-popover-text">扫码添加微信 · Scan to add WeChat</span>
+          </span>
+        </button>
+        <a href="https://xhslink.com/m/6WImpva7Cp8" target="_blank" rel="noopener" class="contact-chip" aria-label="小红书">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          <span>小红书 rednote</span>
+        </a>
+        <a href="https://x.com/whaletech_AI_" target="_blank" rel="noopener" class="contact-chip" aria-label="X / Twitter">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+          <span>@whaletech_AI_</span>
+        </a>
+        </div>
+      </div>
+
+      <div class="partnership-grid">
+        <a id="partnership-careers" href="https://whaletech.ai/career" target="_blank" rel="noopener" class="partner-card fade-up">
+          <div class="partner-visual">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+          </div>
+          <div class="partner-body">
+            <h3>加入我们</h3>
+            <p class="partner-en">Career</p>
+          </div>
+          <span class="partner-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+        <a id="partnership-ir" href="https://whaletech.ai/investor" target="_blank" rel="noopener" class="partner-card fade-up">
+          <div class="partner-visual">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          </div>
+          <div class="partner-body">
+            <h3>投资者</h3>
+            <p class="partner-en">Investor</p>
+          </div>
+          <span class="partner-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+        <a id="partnership-partners" href="https://whaletech.ai/partner" target="_blank" rel="noopener" class="partner-card fade-up">
+          <div class="partner-visual">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+          </div>
+          <div class="partner-body">
+            <h3>合作伙伴</h3>
+            <p class="partner-en">Partner Companies</p>
+          </div>
+          <span class="partner-arrow" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          </span>
+        </a>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <span>&copy; 2026 Whaletech AI</span>
+    </div>
+  </footer>
+
+  <script>
+    // Nav
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => navbar.classList.toggle('scrolled', scrollY > 50));
+    document.getElementById('navToggle').addEventListener('click', () => document.getElementById('navLinks').classList.toggle('open'));
+    document.querySelectorAll('#navLinks a').forEach(a => a.addEventListener('click', () => document.getElementById('navLinks').classList.remove('open')));
+
+    // Fade
+    const obs = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); }), { threshold: 0.1 });
+    document.querySelectorAll('.fade-up').forEach(el => obs.observe(el));
+
+    // Diffusion text effect
+    const POOL = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz';
+    class Diffuse {
+      constructor(el) {
+        this.el = el; this.chars = []; this.running = false; this.raf = null;
+        this.wrap(el);
+        this.chars = Array.from(el.querySelectorAll('.char'));
+      }
+      wrap(node) {
+        Array.from(node.childNodes).forEach(c => {
+          if (c.nodeType === 3) {
+            if (!c.textContent.trim()) return;
+            const f = document.createDocumentFragment();
+            for (const ch of c.textContent) {
+              if (/\s/.test(ch)) { f.appendChild(document.createTextNode(ch)); }
+              else { const s = document.createElement('span'); s.className='char'; s.textContent=ch; s.dataset.o=ch; f.appendChild(s); }
+            }
+            c.replaceWith(f);
+          } else if (c.nodeType === 1 && !c.hasAttribute('data-diffuse')) this.wrap(c);
+        });
+      }
+      go() {
+        if (this.running) return; this.running = true;
+        const t = this.chars.length; if (!t) return;
+        const order = this.chars.map((_,i)=>i);
+        for (let i=order.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]; }
+        const done = new Set(); let last=0; const s=performance.now();
+        const tick = n => {
+          const e=n-s, swap=n-last>=60;
+          if(swap) last=n;
+          this.chars.forEach((c,i)=>{
+            if(done.has(i))return;
+            if(e >= 100+80+(order.indexOf(i)/t)*100) { c.textContent=c.dataset.o; c.classList.remove('scrambling'); done.add(i); }
+            else if(swap) { c.textContent=POOL[Math.random()*POOL.length|0]; c.classList.add('scrambling'); }
+          });
+          if(done.size<t) this.raf=requestAnimationFrame(tick);
+          else { this.running=false; this.chars.forEach(c=>c.classList.remove('scrambling')); }
+        };
+        this.raf=requestAnimationFrame(tick);
+      }
+    }
+    const diffuseAutoObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting || entry.target.dataset.diffusePlayed === '1') return;
+        const instance = entry.target._diffuseInstance;
+        if (!instance) return;
+        entry.target.dataset.diffusePlayed = '1';
+        requestAnimationFrame(() => instance.go());
+      });
+    }, { threshold: 0.45 });
+
+    document.querySelectorAll('[data-diffuse]').forEach(el => {
+      const d = new Diffuse(el);
+      el._diffuseInstance = d;
+      el.addEventListener('mouseenter', () => d.go());
+      if (el.hasAttribute('data-diffuse-auto')) diffuseAutoObserver.observe(el);
+    });
+
+      
+    
+    
+    // ===== Cinematic Hero Sequence (2 stages: diffusion → reveal) =====
+    (() => {
+      const s0 = document.getElementById('stage0');  // diffusion
+      const s1 = document.getElementById('stage1');  // final reveal
+      const diffEl = document.getElementById('diffusionText');
+      const heroScroll = document.getElementById('heroScroll');
+      const heroEl = document.querySelector('.hero');
+      const scatterCanvas = document.getElementById('scatterCanvas');
+      const scatterCtx = scatterCanvas ? scatterCanvas.getContext('2d') : null;
+
+      if (!s0 || !s1 || !diffEl) return;
+      const stages = [s0, s1];
+      // Line break after "强大的语言模型"; "不必" (positions 8-9) gets emphasis
+      const finalText = '强大的语言模型\n不必是自回归的';
+      const P = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!@#$%^&*()1234567890';
+
+      diffEl.innerHTML = '';
+      for (let i = 0; i < finalText.length; i++) {
+        const ch = finalText[i];
+        if (ch === '\n') { diffEl.appendChild(document.createElement('br')); continue; }
+        const span = document.createElement('span');
+        span.className = 'dchar';
+        span.dataset.o = ch;
+        span.textContent = P[Math.random()*P.length|0];
+        span.classList.add('noise');
+        if (i === 8 || i === 9) span.classList.add('em');
+        diffEl.appendChild(span);
+      }
+      const dchars = Array.from(diffEl.querySelectorAll('.dchar'));
+
+      let autoAdvanceTimer = null;
+      let isDiffusing = false;
+      let diffTimerFrame = null;
+      let currentStageIdx = 0;
+
+      // --- Cyberpunk glitch effect on stage 1 text ---
+      const glitchTargets = [];
+      (function wrapGlitchTargets() {
+        const wrap = (el) => {
+          if (!el) return;
+          const raw = el.textContent;
+          el.innerHTML = '';
+          const chars = [];
+          for (const ch of raw) {
+            if (ch === ' ' || ch === ' ' || ch === '\t' || ch === '\n') {
+              el.appendChild(document.createTextNode(ch));
+              continue;
+            }
+            const span = document.createElement('span');
+            span.className = 'glitch-char';
+            span.textContent = ch;
+            span.dataset.o = ch;
+            el.appendChild(span);
+            chars.push(span);
+          }
+          if (chars.length) glitchTargets.push({ chars });
+        };
+        // Skip .final-brand and .final-tagline: background-clip:text + drop-shadow filter
+        // doesn't render correctly with wrapped descendants. Glitch plays on sub-en and buttons only.
+        wrap(s1.querySelector('.final-sub-en'));
+        s1.querySelectorAll('.hero-actions .btn > span').forEach(wrap);
+      })();
+
+      const GLITCH_CN = '龙鲸鱼扩散语言模型基础算法智核维代码零壹贰参肆数据';
+      const GLITCH_EN = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%*&';
+      let glitchActive = false;
+      let glitchTimer = null;
+      let glitchStartTimer = null;
+      let heavyGlitchTimer = null;
+
+      function pickGlitchChar(orig) {
+        const isCN = /[一-龥]/.test(orig);
+        const pool = isCN ? GLITCH_CN : GLITCH_EN;
+        for (let k = 0; k < 6; k++) {
+          const c = pool[Math.floor(Math.random() * pool.length)];
+          if (c !== orig) return c;
+        }
+        return pool[0];
+      }
+
+      // Rapid-fire char glitch with RGB split, jitter, and multiple frames
+      let subGlitchTimer = null;
+
+      function applyGlitchFrame(span) {
+        span.textContent = pickGlitchChar(span.dataset.o);
+        span.style.setProperty('--gx', `${(Math.random() - 0.5) * 14}px`);
+        span.style.setProperty('--gy', `${(Math.random() - 0.5) * 6}px`);
+        span.style.setProperty('--gr', `${(Math.random() - 0.5) * 8}deg`);
+        span.style.setProperty('--gs', `${(Math.random() - 0.5) * 12}deg`);
+      }
+
+      function resetSpan(span) {
+        span.textContent = span.dataset.o;
+        span.classList.remove('glitching', 'glitch-flash');
+        span.style.removeProperty('--gx');
+        span.style.removeProperty('--gy');
+        span.style.removeProperty('--gr');
+        span.style.removeProperty('--gs');
+      }
+
+      function glitchSpecificSpan(span) {
+        if (!span) return;
+        const frames = 4 + Math.floor(Math.random() * 4);
+        const frameDur = 45 + Math.random() * 45;
+        const flashFrame = Math.floor(Math.random() * frames);
+        span.classList.add('glitching');
+        let i = 0;
+        function step() {
+          if (i >= frames) { resetSpan(span); return; }
+          applyGlitchFrame(span);
+          if (i === flashFrame) span.classList.add('glitch-flash');
+          else span.classList.remove('glitch-flash');
+          i++;
+          setTimeout(step, frameDur);
+        }
+        step();
+      }
+
+      function glitchChar() {
+        if (!glitchTargets.length) return;
+        const t = glitchTargets[Math.floor(Math.random() * glitchTargets.length)];
+        if (!t.chars.length) return;
+        glitchSpecificSpan(t.chars[Math.floor(Math.random() * t.chars.length)]);
+      }
+
+      // Heavy char-cascade burst: multiple chars in one element glitch in sequence
+      function heavyGlitch() {
+        if (!glitchActive) return;
+        const candidates = glitchTargets.filter(t => t.chars.length >= 2);
+        if (candidates.length) {
+          const t = candidates[Math.floor(Math.random() * candidates.length)];
+          const burstCount = Math.min(t.chars.length, 3 + Math.floor(Math.random() * 3));
+          const picked = new Set();
+          for (let b = 0; b < burstCount; b++) {
+            let idx, tries = 0;
+            do { idx = Math.floor(Math.random() * t.chars.length); tries++; } while (picked.has(idx) && tries < 8);
+            picked.add(idx);
+            setTimeout(() => glitchSpecificSpan(t.chars[idx]), b * 55);
+          }
+        }
+        heavyGlitchTimer = setTimeout(heavyGlitch, 5500 + Math.random() * 7500);
+      }
+
+      // Element-wide heavy glitch: apply sub-glitch-heavy animation to .final-sub-en
+      function subElementGlitch() {
+        if (!glitchActive) return;
+        const subEl = s1.querySelector('.final-sub-en');
+        if (subEl) {
+          subEl.classList.remove('element-glitch');
+          void subEl.offsetWidth;
+          subEl.classList.add('element-glitch');
+          setTimeout(() => subEl.classList.remove('element-glitch'), 420);
+        }
+        subGlitchTimer = setTimeout(subElementGlitch, 7000 + Math.random() * 9000);
+      }
+
+      function scheduleGlitch() {
+        if (!glitchActive) return;
+        glitchChar();
+        if (Math.random() < 0.3) setTimeout(glitchChar, 220 + Math.random() * 260);
+        glitchTimer = setTimeout(scheduleGlitch, 700 + Math.random() * 1700);
+      }
+
+      function startGlitch() {
+        if (glitchActive) return;
+        glitchActive = true;
+        clearTimeout(glitchStartTimer);
+        // Wait 3s after stage 1 settles before any glitch fires
+        glitchStartTimer = setTimeout(() => {
+          scheduleGlitch();
+          heavyGlitchTimer = setTimeout(heavyGlitch, 3000 + Math.random() * 3000);
+          subGlitchTimer = setTimeout(subElementGlitch, 4000 + Math.random() * 3500);
+        }, 3000);
+      }
+
+      function stopGlitch() {
+        glitchActive = false;
+        clearTimeout(glitchTimer);
+        clearTimeout(glitchStartTimer);
+        clearTimeout(heavyGlitchTimer);
+        clearTimeout(subGlitchTimer);
+        glitchTargets.forEach(t => t.chars.forEach(resetSpan));
+        const subEl = s1.querySelector('.final-sub-en');
+        if (subEl) subEl.classList.remove('element-glitch');
+      }
+
+      function updateScrollIndicator() {
+        if (!heroScroll) return;
+        const onFinal = currentStageIdx === 1;
+        const atTop = window.scrollY <= 120;
+        heroScroll.classList.toggle('hidden', !(onFinal && atTop));
+      }
+
+      // Replay the hero animation when user scrolls away and comes back to the top
+      let hasScrolledPastHero = false;
+      function checkScrollReplay() {
+        if (!heroEl) return;
+        const heroH = heroEl.offsetHeight || window.innerHeight;
+        const y = window.scrollY;
+        if (!hasScrolledPastHero && y > heroH * 0.8) {
+          hasScrolledPastHero = true;
+        }
+        if (hasScrolledPastHero && currentStageIdx === 1 && y < 80) {
+          hasScrolledPastHero = false;
+          goToStage(0);
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        updateScrollIndicator();
+        checkScrollReplay();
+      }, { passive: true });
+
+      // --- Pixel-morph transition (canvas particle system) ---
+      let scatterDpr = 1;
+      function resizeScatterCanvas() {
+        if (!scatterCanvas || !heroEl) return;
+        const rect = heroEl.getBoundingClientRect();
+        scatterDpr = window.devicePixelRatio || 1;
+        scatterCanvas.width = rect.width * scatterDpr;
+        scatterCanvas.height = rect.height * scatterDpr;
+        scatterCanvas.style.width = rect.width + 'px';
+        scatterCanvas.style.height = rect.height + 'px';
+        scatterCtx.setTransform(1, 0, 0, 1, 0, 0);
+        scatterCtx.scale(scatterDpr, scatterDpr);
+      }
+      window.addEventListener('resize', resizeScatterCanvas);
+
+      const MORPH_COLORS = ['#ffffff', '#e0f2fe', '#bfdbfe', '#93c5fd', '#60a5fa', '#38bdf8', '#7dd3fc', '#a78bfa', '#c084fc', '#f0abfc'];
+
+      function samplePixelsLocal(text, fontSize, fontFamily, fontWeight, letterSpacingPx, textTransform, step) {
+        const renderText = textTransform === 'uppercase' ? text.toUpperCase() : text;
+        const off = document.createElement('canvas');
+        const octx = off.getContext('2d');
+        const font = `${fontWeight} ${fontSize}px ${fontFamily}`;
+        octx.font = font;
+        const hasLS = 'letterSpacing' in octx;
+        if (hasLS) octx.letterSpacing = `${letterSpacingPx || 0}px`;
+        const m = octx.measureText(renderText);
+        const w = Math.max(Math.ceil(m.width) + 40, 80);
+        const h = Math.ceil(fontSize * 1.55) + 12;
+        off.width = w;
+        off.height = h;
+        octx.font = font;
+        if (hasLS) octx.letterSpacing = `${letterSpacingPx || 0}px`;
+        octx.fillStyle = '#ffffff';
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText(renderText, w / 2, h / 2);
+        const img = octx.getImageData(0, 0, w, h);
+        const positions = [];
+        for (let y = 0; y < h; y += step) {
+          for (let x = 0; x < w; x += step) {
+            if (img.data[(y * w + x) * 4 + 3] > 150) {
+              positions.push({ x: x - w / 2, y: y - h / 2 });
+            }
+          }
+        }
+        return positions;
+      }
+
+      function measureStage1Targets() {
+        // Temporarily neutralize stage1 transform/filter so getBoundingClientRect gives actual layout position
+        const savedTransform = s1.style.transform;
+        const savedFilter = s1.style.filter;
+        const savedTransition = s1.style.transition;
+        s1.style.transition = 'none';
+        s1.style.transform = 'none';
+        s1.style.filter = 'none';
+        void s1.offsetHeight;
+
+        const heroRect = heroEl.getBoundingClientRect();
+        const out = [];
+        const addFor = (el) => {
+          if (!el) return;
+          const text = el.textContent.trim();
+          if (!text) return;
+          const r = el.getBoundingClientRect();
+          if (r.width === 0 || r.height === 0) return;
+          const cs = getComputedStyle(el);
+          out.push({
+            text: text,
+            cx: r.left - heroRect.left + r.width / 2,
+            cy: r.top - heroRect.top + r.height / 2,
+            fontSize: parseFloat(cs.fontSize),
+            fontFamily: cs.fontFamily,
+            fontWeight: cs.fontWeight || '700',
+            letterSpacing: parseFloat(cs.letterSpacing) || 0,
+            textTransform: cs.textTransform,
+          });
+        };
+        addFor(s1.querySelector('.final-brand'));
+        addFor(s1.querySelector('.final-tagline'));
+        addFor(s1.querySelector('.final-sub-en'));
+        s1.querySelectorAll('.hero-actions .btn').forEach(addFor);
+
+        s1.style.transition = savedTransition;
+        s1.style.transform = savedTransform;
+        s1.style.filter = savedFilter;
+        return out;
+      }
+
+      async function pixelMorphTransition() {
+        if (!scatterCanvas || !scatterCtx) { goToStage(1); return; }
+        try { if (document.fonts && document.fonts.ready) await document.fonts.ready; } catch (e) {}
+
+        resizeScatterCanvas();
+        const rect = heroEl.getBoundingClientRect();
+        const cx = rect.width / 2;
+        const cy = rect.height / 2;
+
+        // --- Source: current diffusion text with actual DOM position ---
+        const diffCs = getComputedStyle(diffEl);
+        const diffRect = diffEl.getBoundingClientRect();
+        const diffCx = diffRect.left - rect.left + diffRect.width / 2;
+        const diffCy = diffRect.top - rect.top + diffRect.height / 2;
+        const sourceFS = parseFloat(diffCs.fontSize);
+        const sourceFF = diffCs.fontFamily;
+        const sourceFW = diffCs.fontWeight || '900';
+        const step = 4; // higher density
+
+        // Stage 0 text is two lines (with <br>); sample each line separately & offset
+        const lineSpacing = sourceFS * 1.25;
+        const posLine1 = samplePixelsLocal('强大的语言模型', sourceFS, sourceFF, sourceFW, 0, 'none', step);
+        const posLine2 = samplePixelsLocal('不必是自回归的', sourceFS, sourceFF, sourceFW, 0, 'none', step);
+        const allPosA = [
+          ...posLine1.map(p => ({ x: diffCx + p.x, y: diffCy + p.y - lineSpacing / 2 })),
+          ...posLine2.map(p => ({ x: diffCx + p.x, y: diffCy + p.y + lineSpacing / 2 }))
+        ];
+
+        // --- Targets: each stage 1 text element at its DOM position ---
+        const targets = measureStage1Targets();
+        const allPosB = [];
+        for (const t of targets) {
+          const pixels = samplePixelsLocal(t.text, t.fontSize, t.fontFamily, t.fontWeight, t.letterSpacing, t.textTransform, step);
+          pixels.forEach(p => allPosB.push({ x: t.cx + p.x, y: t.cy + p.y }));
+        }
+
+        if (!allPosA.length || !allPosB.length) { goToStage(1); return; }
+
+        const count = Math.max(allPosA.length, allPosB.length);
+        while (allPosA.length < count) allPosA.push({ ...allPosA[Math.floor(Math.random() * allPosA.length)] });
+        while (allPosB.length < count) allPosB.push({ ...allPosB[Math.floor(Math.random() * allPosB.length)] });
+
+        // Shuffle B for random pairing
+        for (let i = allPosB.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [allPosB[i], allPosB[j]] = [allPosB[j], allPosB[i]];
+        }
+
+        const particles = allPosA.map((pa, i) => {
+          const angle = Math.random() * Math.PI * 2;
+          const dist = 220 + Math.random() * 320;
+          return {
+            ax: pa.x, ay: pa.y,
+            bx: allPosB[i].x, by: allPosB[i].y,
+            mx: cx + Math.cos(angle) * dist, my: cy + Math.sin(angle) * dist,
+            jitter: 3 + Math.random() * 9,
+            color: MORPH_COLORS[Math.floor(Math.random() * MORPH_COLORS.length)],
+            size: 1.1 + Math.random() * 1.0
+          };
+        });
+
+        s0.classList.add('dissolving');
+        scatterCanvas.classList.add('active');
+
+        const duration = 1900;
+        const start = performance.now();
+        const easeOut = t => 1 - Math.pow(1 - t, 3);
+        const easeInOut = t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+
+        return new Promise(resolve => {
+          function frame(now) {
+            const elapsed = now - start;
+            const progress = Math.min(elapsed / duration, 1);
+            scatterCtx.clearRect(0, 0, rect.width, rect.height);
+            for (const p of particles) {
+              let x, y, alpha = 1;
+              if (progress < 0.38) {
+                const t = progress / 0.38;
+                const e = easeOut(t);
+                x = p.ax + (p.mx - p.ax) * e;
+                y = p.ay + (p.my - p.ay) * e;
+              } else if (progress < 0.52) {
+                const t = (progress - 0.38) / 0.14;
+                x = p.mx + Math.sin(t * Math.PI * 2) * p.jitter * 0.45;
+                y = p.my + Math.cos(t * Math.PI * 2) * p.jitter * 0.45;
+              } else {
+                const t = (progress - 0.52) / 0.48;
+                const e = easeInOut(t);
+                x = p.mx + (p.bx - p.mx) * e;
+                y = p.my + (p.by - p.my) * e;
+              }
+              scatterCtx.fillStyle = p.color;
+              scatterCtx.globalAlpha = alpha;
+              scatterCtx.beginPath();
+              scatterCtx.arc(x, y, p.size, 0, Math.PI * 2);
+              scatterCtx.fill();
+            }
+            scatterCtx.globalAlpha = 1;
+            if (progress < 1) requestAnimationFrame(frame);
+            else resolve();
+          }
+          requestAnimationFrame(frame);
+        }).then(() => {
+          goToStage(1);
+          setTimeout(() => {
+            scatterCanvas.classList.remove('active');
+            setTimeout(() => {
+              if (scatterCtx) scatterCtx.clearRect(0, 0, rect.width, rect.height);
+              s0.classList.remove('dissolving');
+            }, 400);
+          }, 180);
+        });
+      }
+
+      function runDiffusionCore(onComplete) {
+        isDiffusing = true;
+        cancelAnimationFrame(diffTimerFrame);
+
+        const total = dchars.length;
+        const order = dchars.map((_,i)=>i);
+        for (let i=order.length-1;i>0;i--) { const j=Math.random()*(i+1)|0;[order[i],order[j]]=[order[j],order[i]]; }
+        const done = new Set();
+        let last = 0;
+        const start = performance.now();
+
+        const tick = (now) => {
+          if (!isDiffusing) return;
+          const elapsed = now - start;
+          const swap = now - last >= 40;
+          if (swap) last = now;
+
+          dchars.forEach((c, i) => {
+            if (done.has(i)) return;
+            const ri = order.indexOf(i);
+            const rt = 250 + 150 + (ri / total) * 600;
+            if (elapsed >= rt) {
+              c.textContent = c.dataset.o;
+              c.classList.remove('noise');
+              if (c.classList.contains('em')) c.classList.add('settled');
+              done.add(i);
+            } else if (swap) {
+              c.textContent = P[Math.random()*P.length|0];
+              c.classList.add('noise');
+            }
+          });
+
+          if (done.size < total) {
+            diffTimerFrame = requestAnimationFrame(tick);
+          } else {
+            isDiffusing = false;
+            if (onComplete) onComplete();
+          }
+        };
+        diffTimerFrame = requestAnimationFrame(tick);
+      }
+
+      function goToStage(idx) {
+        if (idx < 0) idx = stages.length - 1;
+        if (idx >= stages.length) idx = 0;
+
+        clearTimeout(autoAdvanceTimer);
+        isDiffusing = false;
+        cancelAnimationFrame(diffTimerFrame);
+
+        for (let i = 0; i < stages.length; i++) {
+          if (i !== idx) {
+            stages[i].classList.remove('show', 'stage' + i + '-active');
+            stages[i].classList.add('hide');
+          }
+        }
+
+        // Reset char state
+        dchars.forEach(c => {
+          c.textContent = c.dataset.o;
+          c.classList.remove('noise', 'settled');
+        });
+        s0.classList.remove('dissolving');
+
+        currentStageIdx = idx;
+        const currentEl = stages[idx];
+        currentEl.classList.remove('hide');
+        updateScrollIndicator();
+
+        setTimeout(() => {
+          currentEl.classList.add('show', 'stage' + idx + '-active');
+
+          if (idx === 0) {
+            stopGlitch();
+            // diffusion stage: scramble → resolve → hold → pixel morph → advance
+            dchars.forEach(c => { c.textContent = P[Math.random()*P.length|0]; c.classList.add('noise'); c.classList.remove('settled'); });
+            runDiffusionCore(() => {
+              autoAdvanceTimer = setTimeout(pixelMorphTransition, 1600);
+            });
+          } else if (idx === 1) {
+            // final reveal: start cyberpunk glitch after elements fade in
+            startGlitch();
+          }
+        }, 50);
+      }
+
+      // Init
+      goToStage(0);
+    })();
+
+    /* ===== Products carousel (infinite loop) ===== */
+    (function initProductsCarousel() {
+      const viewport = document.getElementById('prodCarousel');
+      const track = document.getElementById('prodTrack');
+      if (!viewport || !track) return;
+      const originals = Array.from(track.querySelectorAll('.product-slide'));
+      const N = originals.length;
+      const dots = Array.from(document.querySelectorAll('#prodDots button'));
+      const btnPrev = document.getElementById('prodPrev');
+      const btnNext = document.getElementById('prodNext');
+      const INITIAL_LOGICAL = 1; // Excel
+      const TRANSITION_MS = 750;
+
+      // Clone all slides before and after the originals so the track looks
+      // continuous. After sliding onto a clone, we silently snap back to the
+      // matching real slide — the user only ever sees a seamless loop.
+      function makeClone(slide) {
+        const clone = slide.cloneNode(true);
+        clone.classList.add('is-clone');
+        clone.setAttribute('aria-hidden', 'true');
+        // Strip video sources in clones — they never need to play, and this
+        // avoids extra network/memory for duplicate video data.
+        clone.querySelectorAll('video').forEach(v => {
+          v.removeAttribute('autoplay');
+          v.querySelectorAll('source').forEach(s => s.remove());
+          v.load();
+        });
+        return clone;
+      }
+      const fragBefore = document.createDocumentFragment();
+      originals.forEach(s => fragBefore.appendChild(makeClone(s)));
+      track.insertBefore(fragBefore, track.firstChild);
+      const fragAfter = document.createDocumentFragment();
+      originals.forEach(s => fragAfter.appendChild(makeClone(s)));
+      track.appendChild(fragAfter);
+
+      const allSlides = Array.from(track.querySelectorAll('.product-slide'));
+      // DOM layout: [0..N-1 prefix clones] [N..2N-1 real] [2N..3N-1 suffix clones]
+      const realStart = N;
+      let displayIdx = realStart + INITIAL_LOGICAL;
+      let snapTimer = null;
+      let resizeTimer = null;
+
+      function logicalOf(idx) { return ((idx - realStart) % N + N) % N; }
+
+      function applyTransform(targetX, animate) {
+        if (!animate) {
+          track.style.transition = 'none';
+          track.style.transform = `translateX(${targetX}px)`;
+          void track.offsetWidth;
+          track.style.transition = '';
+        } else {
+          track.style.transform = `translateX(${targetX}px)`;
+        }
+      }
+
+      function go(idx, animate = true) {
+        displayIdx = idx;
+        const slide = allSlides[idx];
+        const targetX = viewport.clientWidth / 2 - (track.offsetLeft + slide.offsetLeft + slide.offsetWidth / 2);
+        applyTransform(targetX, animate);
+
+        allSlides.forEach((s, i) => {
+          const active = i === idx;
+          s.classList.toggle('active', active);
+          const video = s.querySelector('video');
+          if (!video) return;
+          if (active && !s.classList.contains('is-clone')) {
+            video.currentTime = 0;
+            const p = video.play();
+            if (p && p.catch) p.catch(() => {});
+          } else {
+            video.pause();
+          }
+        });
+
+        const logical = logicalOf(idx);
+        dots.forEach((d, i) => d.classList.toggle('active', i === logical));
+
+        if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
+        if (animate && (idx < realStart || idx >= realStart + N)) {
+          snapTimer = setTimeout(() => {
+            snapTimer = null;
+            go(realStart + logical, false);
+          }, TRANSITION_MS + 30);
+        }
+      }
+
+      function next() { go(displayIdx + 1); }
+      function prev() { go(displayIdx - 1); }
+
+      btnNext.addEventListener('click', next);
+      btnPrev.addEventListener('click', prev);
+      dots.forEach((d, i) => d.addEventListener('click', () => {
+        // Jump to the nearest copy of logical i so the animation direction
+        // matches the user's mental model (going to a dot past the current).
+        const current = logicalOf(displayIdx);
+        let delta = i - current;
+        if (delta > N / 2) delta -= N;
+        else if (delta < -N / 2) delta += N;
+        go(displayIdx + delta);
+      }));
+
+      allSlides.forEach((s, i) => s.addEventListener('click', (e) => {
+        if (e.target.closest('a')) return;
+        if (i !== displayIdx) { go(i); return; }
+        // Active slide: click anywhere opens the product link
+        const cta = s.querySelector('a.slide-cta');
+        if (cta && cta.href) window.open(cta.href, cta.target || '_blank', 'noopener');
+      }));
+
+      window.addEventListener('keydown', (e) => {
+        const rect = viewport.getBoundingClientRect();
+        const visible = rect.top < window.innerHeight * 0.6 && rect.bottom > window.innerHeight * 0.4;
+        if (!visible) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); next(); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+      });
+
+      let touchStartX = 0, touchDeltaX = 0;
+      track.addEventListener('touchstart', (e) => { touchStartX = e.touches[0].clientX; touchDeltaX = 0; }, { passive: true });
+      track.addEventListener('touchmove', (e) => { touchDeltaX = e.touches[0].clientX - touchStartX; }, { passive: true });
+      track.addEventListener('touchend', () => {
+        if (Math.abs(touchDeltaX) > 40) { if (touchDeltaX < 0) next(); else prev(); }
+      });
+
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => go(displayIdx, false), 80);
+      });
+
+      requestAnimationFrame(() => go(displayIdx, false));
+      window.addEventListener('load', () => go(displayIdx, false));
+    })();
+</script>
+</body>
+</html>
